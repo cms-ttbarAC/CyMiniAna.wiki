@@ -1,7 +1,7 @@
 CyMiniAna supports batch job submission through a collection of python scripts/classes and text files.  
 Specifically, the framework is tailored towards batch jobs submitted at the LPC.
 
-Per [this]() recommendation, 
+Per [this](https://uscms.org/uscms_at_work/computing/setup/batch_systems.shtml#condor_good_ex2) recommendation, 
 the CMSSW repository is uploaded to EOS as a tarball.  
 Then, the batch job retrieves the tarball, unpacks it, and runs the framework.
 
