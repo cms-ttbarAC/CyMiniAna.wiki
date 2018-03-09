@@ -3,7 +3,7 @@ The measurement will be obtained by unfolding to parton- & particle-level.
 # Fully Bayesian Unfolding
 
 References: [pheno](https://arxiv.org/abs/1201.4612), 
-[thesis, F. Rubbo](https://cds.cern.ch/record/1970475?ln=en)
+[thesis (F. Rubbo)](https://cds.cern.ch/record/1970475?ln=en)
 
 ## Method
 
