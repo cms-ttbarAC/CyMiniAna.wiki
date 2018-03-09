@@ -16,23 +16,23 @@ useLeptons    | use leptons in analysis (default `true`)
 useLargeRJets | use large-R jets in analysis (default `false`)
 useNeutrinos  | use neutrinos in analysis (default `true`)
 buildNeutrinos   | reconstruct the neutrino solution(s)
-useTruth      | use & save truth information related to truth objects, e.g., truth jets (default `false`)
+useTruth         | use & save truth information related to truth objects, e.g., truth jets (default `false`)
 jet_btag_wkpt    | working point for jet b-tagging
-makeNewFile      | generate a new root file(s) from existing root file(s) (`true` or `false`)
-makeHistograms   | generate histograms of some distributions (with or without a selection) from existing root files (`true` or `false`)
-makeEfficiencies | generate efficiency curves (with or without a selection) from existing root files (`true` or `false`)
-calcWeightSystematics | Calculate the systematics associated with scale factors (e.g., b-tagging, pile-up) for histograms (`true` or `false`)
+makeTTree        | generate a new TTree in the output ROOT file(s): `miniTree` (`true` or `false`)
+makeHistograms   | generate histograms of some distributions: `histogrammer` (`true` or `false`)
+makeEfficiencies | generate efficiency curves: `efficiency` (`true` or `false`)
+calcWeightSystematics | Calculate the systematics associated with scale factors, e.g., b-tagging, pile-up (`true` or `false`)
 weightSystematicsFile       | File containing the names of systematics stored as weights in "nominal" tree
 weightVectorSystematicsFile | File containing the names of systematics stored as vectors of weights in "nominal" tree
-input_selection  | level of selection applied to input files (default `grid`)
-selection        | name for the level of selection to apply (used in `src/eventSelection.cxx`)
+input_selection  | level of selection applied to input files (default `grid` means original source)
+selection        | name(s) for the level of selection to apply, comma-separated for multiple selections: `eventSelection`
 output_path      | path for where to store the output
-cutsfile         | text file that lists cuts' names and values (this is *not* used to apply cuts right now, just get the cut names for the cutflow histogram)
+cutsfile         | text file(s) that lists cuts' names and values (only the names are used in the cutflow), comma-separated `eventSelection`
 treenames        | the names of TTrees to process (e.g., "nominal", any others)
 inputfile        | text file that lists all of the root files to process
-verboseLevel     | level to set the amount of `std::cout` statements to the console (options: DEBUG,INFO,WARNING,ERROR)
+verboseLevel     | level to set the amount of `std::cout` statements to the console (options: DEBUG,INFO,WARNING,ERROR, where "DEBUG" has the most output, "ERROR" has the least)
 customFileEnding | Add a string to the end of filename for output files (uniquely identify outputs)
-dnn_file         | The `*.json` file that contains DNN information for `lwtnn` tool (default `config/keras_ttbar_DNN.json` -- from ATLAS, not updated yet)
+dnn_file         | The `*.json` file that contains DNN information for `lwtnn` tool (default `config/keras_ttbar_DNN.json`)
 getDNN           | Calculate the DNN value (default `false`; if `false`, grab value from TTree)
 
 
@@ -45,42 +45,44 @@ default values will be chosen from `interface/configuration.h`.
 The c++-based framework within CyMiniAna builds the `Event` for each entry in the ROOT file.
 Physics objects (leptons, jets, etc.) are defined as structs within the framework (`interface/physicsObjects.h`).
 The `Event` object is passed to other classes (`histogrammer`, `efficiency`, `eventSelection`, etc.) that need information from the event.  
-**DESIGN PHILOSOPHY**: Classes for kinematic reconstruction should be called from the `Event` class.  To achieve this, pass the external classes structs of necessary information, then return the new object back to the `Event` class.  Then, the `Event` class remains the only one that external classes need to access.
+
+**DESIGN PHILOSOPHY**: Classes that use information from the event to generate new information, e.g., kinematic reconstruction, should be called from the `Event` class.  To achieve this, pass the external classes structs of necessary information, then return the new object back to the `Event` class.  Thus, users can access all 'event-level' information from the `Event` class and do not need to instantiate extra tools in running macros.
 
 Running macros, to perform the event loop, are stored in the `bin/` directory.  
-This macros outlines the basic setup of the configuration, file loop, TTree loop (if necessary), and event loop.  
-The event selection and saving information to output files are also directed from this script.
+These macros outline the basic setup of the configuration, file loop, TTree loop (if necessary), and event loop.  
+The event selection and information for output files are also declared in this script.
 
-Before running, setup `config/cmaConfig.txt` (or your custom configuration file) and ensure all text files are setup correctly, e.g., text file that points to the list of root files you would like to process.  
+Before running, confirm the options in `config/cmaConfig.txt` (or your custom configuration file) are appropriate!  
 To execute the framework:
 
 ```shell
+$ source setup.csh
 $ run config/cmaConfig.txt
 ```
 
 ### Analysis Flow
 
 1. The steering macro (see `bin/`) first initializes and sets the configurations
-    - Declare objects that are 'global' to all files being processed
+    - Declare settings/objects that are 'global' to all files being processed
 2. File loop
     - Prepare output that is file-specific
-        - Initialize output file, cutflow histograms, and phyefficiencies, and histograms o etc.
+        - Initialize output file, cutflow histograms, efficiencies, etc.
 3. TTree loop (for input files that have physics information in multiple TTrees)
     - Declare objects that are 'global' to all events in the tree:
         - `Event` object
         - output ttree
         - histograms & efficiencies
 4. Event Loop
-    - Build the `Event` object (jets, leptons, etc. for a given event)
-    - Apply a selection (if needed)
-    - Save information to TTree, histograms, or efficiencies. 
+    - Build the `Event` object (jets, leptons, extras e.g., kinematic reconstruction)
+    - Apply a selection(s), if desired
+    - Save information to TTree, histograms, and/or efficiencies. 
 
 
-Different classes are used to achieve this, 
+Different classes are used to achieve this workflow, 
 and each one can be modified or extended by the user 
 (inherit from these classes to build your own!).
 
-#### Standard classes
+#### Standard classes:
 
 Class     | About
 --------- | ---------
@@ -94,7 +96,7 @@ tools          | Collection of functions for doing simple tasks common to differ
 truthMatching  | Class for determining the matching between truth and reconstructed objects
 
 
-#### Machine learning setups
+#### Machine learning:
 
 Class     | About
 --------- | ---------
@@ -102,7 +104,7 @@ deepLearning | Class for handling the training/inference for machine learning ta
 flatTree4ML  | Class similar to `miniTree` that is used exclusively for generating flat ntuples that are used in machine learning contexts
 histogrammer4ML | Class for saving histograms of features used in the machine learning (saved in `flatTree4ML`)
 
-#### Kinematic reconstruction
+#### Kinematic reconstruction:
 
 Class     | About
 --------- | ---------
@@ -110,7 +112,7 @@ ttbarReco | General reconstruction of the ttbar system
 dileptonTtbarReco* | Collection of classes for the reconstruction of the ttbar dilepton system
 
 If you add directories to the framework, ensure they will be compiled by checking `BuildFile.xml` and `bin/BuildFile.xml`.  
-If there are issues, it may necessary to clean the directory and re-compile everything: `scram b clean`
+If there are issues, it may be necessary to clean the directory and re-compile everything: `scram b clean`
 
 ## Comments, questions, or concerns
 Contact the author.
