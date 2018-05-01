@@ -63,6 +63,18 @@ config   | The CyMiniAna configuration file you want to use with all proper opti
 The configuration is processed using [util.py](https://github.com/cms-ttbarAC/CyMiniAna/blob/master/python/util.py#L81-L92) which will just read the file and convert the `<arg> <value>` information in each line into a `key:value` dictionary.
 (Some values are then converted from `string` to `boolean`.)  
 Then arguments define different attributes of the `batch/batchSubmission.py` class `BatchSubmission`.
-In the `config` option, the output path and input file arguments are not necessary.  
-They will be overriden by the options presented in the batch configuration file.
+In the `config` option, e.g., `config/cmaConfig.txt`, the `output path` and `input file` arguments are not necessary, they will be overwritten by the options presented in the batch configuration file.
 
+
+## Post-processing
+
+After submitting batch jobs, you may want to merge the outputs (the files should be relatively small and there will be a lot of them).  To do this, there are a few scripts
+
+- `config/hadd_files.csh`
+- `config/copy_files.csh`
+- `config/delete_files.csh`
+
+First, `hadd` all of the files you want together using `config/hadd_files.csh`.  Check inside the file before doing anything to make sure that the proper samples are merged together.  
+Once the samples have been merged, you can copy them to EOS using `config/copy_files.csh`.  
+This will put the samples back on EOS.  
+Once the files are copied, you can delete the original samples (to avoid duplication of data) using `config/delete_files.csh`. 
