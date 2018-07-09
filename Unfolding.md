@@ -1,4 +1,5 @@
-The measurement will be obtained by unfolding to parton- & particle-level.
+The measurement will be obtained by unfolding to parton- & particle-level.  
+For examples, please consult the FNAL LPC Hands-on Advanced Tutorial Session for Unfolding: [unfolding-hats](https://github.com/FNALLPC/unfolding-hats).
 
 # Fully Bayesian Unfolding
 
